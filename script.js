@@ -1,47 +1,63 @@
+
 const API_URL = "https://jsonplaceholder.typicode.com/posts";
 
-async function loadApiPosts() {
-  const status = document.getElementById("apiStatus");
-  const container = document.getElementById("apiPosts");
+document.addEventListener("DOMContentLoaded", () => {
+    const loadButton = document.getElementById("loadPosts");
+    const refreshButton = document.getElementById("refreshPosts");
+    const status = document.getElementById("apiStatus");
+    const container = document.getElementById("apiPosts");
 
-  status.textContent = "Loading API data...";
-  container.innerHTML = "";
-
-  try {
-    const response = await fetch(API_URL);
-
-    if (!response.ok) {
-      throw new Error(`HTTP error: ${response.status}`);
+    if (!loadButton || !refreshButton || !status || !container) {
+        console.error("API Explorer HTML elements are missing.");
+        console.error({
+            loadButton,
+            refreshButton,
+            status,
+            container
+        });
+        return;
     }
 
-    const posts = await response.json();
+    async function loadApiPosts() {
+        status.textContent = "Loading API data...";
+        container.innerHTML = "";
 
-    status.textContent = `Successfully fetched ${posts.length} posts.`;
+        try {
+            const response = await fetch(API_URL);
 
-    posts.forEach(post => {
-      const card = document.createElement("article");
-      card.className = "api-card";
+            if (!response.ok) {
+                throw new Error(`HTTP error: ${response.status}`);
+            }
 
-      const title = document.createElement("h3");
-      title.textContent = post.title;
+            const posts = await response.json();
 
-      const body = document.createElement("p");
-      body.textContent = post.body;
+            status.textContent =
+                `Successfully fetched ${posts.length} posts.`;
 
-      const id = document.createElement("small");
-      id.textContent = `Post ID: ${post.id}`;
+            posts.forEach(post => {
+                const card = document.createElement("article");
+                card.className = "api-card";
 
-      card.append(title, body, id);
-      container.appendChild(card);
-    });
+                const title = document.createElement("h3");
+                title.textContent = post.title;
 
-  } catch (error) {
-    status.textContent = "Unable to fetch API data: " + error.message;
-  }
-}
+                const body = document.createElement("p");
+                body.textContent = post.body;
 
-document.getElementById("loadPosts")
-  .addEventListener("click", loadApiPosts);
+                const id = document.createElement("small");
+                id.textContent = `Post ID: ${post.id}`;
 
-document.getElementById("refreshPosts")
-  .addEventListener("click", loadApiPosts);
+                card.append(title, body, id);
+                container.appendChild(card);
+            });
+
+        } catch (error) {
+            console.error("API Error:", error);
+            status.textContent =
+                "Unable to fetch API data: " + error.message;
+        }
+    }
+
+    loadButton.addEventListener("click", loadApiPosts);
+    refreshButton.addEventListener("click", loadApiPosts);
+});
